@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Abubaker Eltayeb | CFM® Facility Manager Portfolio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #0a0a1f;
+            color: #eef5ff;
+            overflow-x: hidden;
+            position: relative;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f0f2a; }
+        ::-webkit-scrollbar-thumb { background: #ff2a6d; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00e5ff; }
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0.035;
+            background: repeating-radial-gradient(circle at 20% 30%, #000, #000 2px, #fff 3px, #fff 3px);
+            mix-blend-mode: multiply;
+        }
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background: #00e5ff;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.05s linear;
+        }
+        .cursor-ring {
+            width: 38px;
+            height: 38px;
+            border: 2px solid #ff2a6d;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transition: 0.12s ease-out;
+            transform: translate(-50%, -50%);
+        }
+        .loader-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #070714;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease;
+        }
+        .loader-initials {
+            font-family: 'Syne', sans-serif;
+            font-size: 5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff2a6d, #00e5ff, #ffb100);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 2rem;
+            letter-spacing: 8px;
+        }
+        .progress-bar {
+            width: 240px;
+            height: 4px;
+            background: #2a2a44;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff2a6d, #00e5ff, #ffb100);
+            transition: width 1.8s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        .main-content {
+            position: relative;
+            z-index: 2;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            backdrop-filter: blur(12px);
+            background: rgba(10, 10, 31, 0.7);
+            border-bottom: 1px solid rgba(255, 42, 109, 0.3);
+            padding: 1rem 5%;
+            z-index: 1000;
+            transform: translateY(-100%);
+            transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        .navbar.show { transform: translateY(0); }
+        .nav-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 1.4rem;
+            background: linear-gradient(120deg, #fff, #ff2a6d);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a {
+            color: #ddd;
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.3s;
+            position: relative;
+        }
+        .nav-links a:hover { color: #ff2a6d; }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background: linear-gradient(90deg, #ff2a6d, #00e5ff);
+            transition: width 0.3s;
+        }
+        .nav-links a:hover::after { width: 100%; }
+        section {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 5rem 2rem;
+        }
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 6rem;
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+        .availability {
+            background: #ff2a6d20;
+            border-left: 3px solid #ff2a6d;
+            padding: 0.3rem 1rem;
+            display: inline-block;
+            font-size: 0.8rem;
+            border-radius: 0 20px 20px 0;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        .shimmer-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #ff2a6d, #00e5ff, #ffb100);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shimmerMove 5s ease infinite;
+        }
+        @keyframes shimmerMove {
+            0% { background-position: 0% 50%;}
+            50% { background-position: 100% 50%;}
+            100% { background-position: 0% 50%;}
+        }
+        .subtitle {
+            font-size: 1.3rem;
+            margin: 1rem 0;
+            color: #ccc;
+        }
+        .cta-buttons {
+            margin-top: 2rem;
+            display: flex;
+            gap: 1rem;
+        }
+        .btn {
+            padding: 0.8rem 1.8rem;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #ff2a6d, #b01050);
+            color: white;
+            box-shadow: 0 5px 20px rgba(255, 42, 109, 0.3);
+        }
+        .btn-secondary {
+            border: 1.5px solid #00e5ff;
+            color: #00e5ff;
+        }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 25px #ff2a6d; }
+        .btn-secondary:hover { background: #00e5ff20; transform: translateY(-3px);}
+        .profile-image-container {
+            perspective: 800px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .profile-img {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #ff2a6d;
+            box-shadow: 0 0 30px rgba(255, 42, 109, 0.4);
+            transition: transform 0.4s ease, box-shadow 0.3s;
+            animation: floatGlow 4s infinite alternate;
+        }
+        .profile-img:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 45px #00e5ff;
+            border-color: #00e5ff;
+        }
+        @keyframes floatGlow {
+            0% { transform: translateY(0px); box-shadow: 0 0 20px #ff2a6d; }
+            100% { transform: translateY(-12px); box-shadow: 0 0 40px #00e5ff; }
+        }
+        .img-caption {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #ffb100;
+            letter-spacing: 1px;
+        }
+        .skill-item { margin-bottom: 1.5rem; }
+        .skill-name { font-weight: 600; margin-bottom: 0.3rem; }
+        .skill-bar-bg {
+            background: #2a2a44;
+            border-radius: 12px;
+            height: 12px;
+            overflow: hidden;
+        }
+        .skill-bar-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff2a6d, #00e5ff);
+            border-radius: 12px;
+            transition: width 1.2s cubic-bezier(0.22, 0.97, 0.36, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .skill-bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: translateX(-100%);
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer { 100% { transform: translateX(100%);} }
+        .tech-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 2rem;
+        }
+        .tech-chip {
+            background: #1f1f3a;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+        .tech-chip:hover {
+            transform: translateY(-8px);
+            background: #ff2a6d;
+            color: white;
+            box-shadow: 0 8px 20px #ff2a6d;
+        }
+        .timeline { position: relative; margin-top: 2rem; }
+        .timeline-item {
+            margin-bottom: 2.5rem;
+            background: #0f0f2490;
+            border-radius: 20px;
+            padding: 1.2rem;
+            transform: translateX(-20px);
+            opacity: 0;
+            transition: all 0.6s ease;
+        }
+        .timeline-item.visible { transform: translateX(0); opacity: 1; }
+        .timeline-item:hover {
+            transform: translateX(8px) scale(1.01);
+            box-shadow: 0 10px 30px rgba(0,229,255,0.2);
+        }
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+        .project-card {
+            background: #10102e;
+            padding: 1.5rem;
+            border-radius: 24px;
+            transition: all 0.3s;
+            border-top: 3px solid transparent;
+            position: relative;
+        }
+        .project-card:hover {
+            transform: translateY(-10px);
+            border-top: 3px solid #00e5ff;
+            box-shadow: 0 20px 30px -10px #ff2a6d40;
+        }
+        .edu-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+        .edu-card {
+            background: #0f0f29;
+            padding: 1.3rem;
+            border-radius: 1rem;
+            flex: 1;
+            transition: 0.2s;
+        }
+        .lang-badge {
+            background: linear-gradient(145deg, #ff2a6d, #b01050);
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 30px;
+            font-weight: bold;
+            animation: fadePulse 1s ease infinite alternate;
+        }
+        @keyframes fadePulse {
+            from { opacity: 0.8; transform: scale(0.98);}
+            to { opacity: 1; transform: scale(1.02);}
+        }
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        .contact-card {
+            background: #0e0e28;
+            padding: 1rem 1.5rem;
+            border-radius: 20px;
+            margin-bottom: 1rem;
+            transition: 0.2s;
+        }
+        .contact-card:hover {
+            transform: translateX(8px);
+            background: #ff2a6d20;
+        }
+        .ripple-wrapper {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+        .pulse-avatar {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #ff2a6d, #00e5ff);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            z-index: 10;
+        }
+        .ripple-ring {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: transparent;
+            border: 2px solid #00e5ff;
+            animation: rippleExpand 2s infinite;
+        }
+        .ripple-ring:nth-child(2) { animation-delay: 0.6s; }
+        .ripple-ring:nth-child(3) { animation-delay: 1.2s; }
+        @keyframes rippleExpand {
+            0% { width: 100px; height: 100px; opacity: 0.8; border-width: 2px;}
+            100% { width: 180px; height: 180px; opacity: 0; border-width: 0.5px;}
+        }
+        .marquee {
+            background: #0a0a1f;
+            overflow: hidden;
+            white-space: nowrap;
+            padding: 1rem 0;
+            border-top: 1px solid #ff2a6d30;
+            border-bottom: 1px solid #ff2a6d30;
+            margin: 2rem 0;
+        }
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 20s linear infinite;
+            font-weight: 500;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(0);}
+            100% { transform: translateX(-50%);}
+        }
+        @media (max-width: 900px) {
+            .hero-grid, .contact-grid, .projects-grid { grid-template-columns: 1fr; }
+            .navbar .nav-links { gap: 1rem; }
+            .shimmer-name { font-size: 2.3rem; }
+        }
+        .fade-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s ease;
+        }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
+        .slide-right {
+            opacity: 0;
+            transform: translateX(-40px);
+            transition: all 0.7s ease;
+        }
+        .slide-right.visible { opacity: 1; transform: translateX(0); }
+        footer {
+            text-align: center;
+            padding: 2rem;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+<div class="loader-wrapper" id="loader">
+    <div class="loader-initials">AEME</div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+<canvas id="particle-canvas"></canvas>
+<div class="noise"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="main-content" id="mainContent">
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="logo">Abubaker Eltayeb</div>
+            <div class="nav-links">
+                <a href="#home">Home</a>
+                <a href="#skills">Skills</a>
+                <a href="#experience">Experience</a>
+                <a href="#projects">Projects</a>
+                <a href="#education">Education</a>
+                <a href="#contact">Contact</a>
+            </div>
+        </div>
+    </nav>
+    <section id="home" class="hero">
+        <div class="hero-grid">
+            <div class="profile-image-container fade-up">
+                <div style="text-align: center;">
+                    <img src="WhatsApp%20Image%202026-04-27%20at%205.57.23%20PM.jpeg" alt="Abubaker Eltayeb" class="profile-img">
+                    <div class="img-caption">⚡ CFM® | Facility Expert</div>
+                </div>
+            </div>
+            <div class="fade-up">
+                <div class="availability">✔ Transferable Iqama | Immediate Availability</div>
+                <div class="shimmer-name">Abubaker Als sideeg<br>Mohammed Eltayeb</div>
+                <div class="subtitle">Certified Facility Manager (CFM®) · IFMA | Mechanical Engineer · NEBOSH IGC</div>
+                <div class="cta-buttons">
+                    <a href="#contact" class="btn btn-primary">Hire Me</a>
+                    <a href="#experience" class="btn btn-secondary">View Resume</a>
+                </div>
+            </div>
+        </div>
+    </section>
+    <div class="marquee"><div class="marquee-content">🏆 Maximus Gulf • Al-Dour Engineering • IBS • MADAF Construction • Tamkeen Clinics • SCE Certified • IFMA Member • NEBOSH • 🔥✨</div><div class="marquee-content">🏆 Maximus Gulf • Al-Dour Engineering • IBS • MADAF Construction • Tamkeen Clinics • SCE Certified • IFMA Member • NEBOSH • 🔥✨</div></div>
+    <section id="skills">
+        <h2 style="font-family:'Syne';">⚙️ Core Competencies</h2>
+        <div class="skills-area" id="skillsContainer"></div>
+        <div class="tech-cloud" id="techCloud"></div>
+    </section>
+    <section id="experience">
+        <h2 style="font-family:'Syne';">📋 Work Experience Timeline</h2>
+        <div class="timeline" id="timelineContainer"></div>
+    </section>
+    <section id="projects">
+        <h2 style="font-family:'Syne';">🚀 Key Projects</h2>
+        <div class="projects-grid" id="projectsContainer"></div>
+    </section>
+    <section id="education">
+        <h2 style="font-family:'Syne';">🎓 Education & Languages</h2>
+        <div class="edu-grid" id="eduContainer"></div>
+        <div class="languages" style="margin-top: 2rem;" id="langContainer"></div>
+    </section>
+    <section id="contact">
+        <div class="contact-grid">
+            <div class="slide-right">
+                <div class="contact-card">📧 abubaker.alsideeg@gmail.com</div>
+                <div class="contact-card">📞 +966 593 311 314</div>
+                <div class="contact-card">📍 Riyadh, Saudi Arabia</div>
+                <div class="contact-card">✅ Available for immediate full-time (KSA/GCC)</div>
+            </div>
+            <div class="ripple-wrapper">
+                <div class="pulse-avatar">AE</div>
+                <div class="ripple-ring"></div>
+                <div class="ripple-ring"></div>
+                <div class="ripple-ring"></div>
+            </div>
+        </div>
+    </section>
+    <footer>© 2026 Abubaker Eltayeb — CFM® | Built with precision and particles</footer>
+</div>
+<script>
+    const loader = document.getElementById('loader');
+    const fill = document.getElementById('progressFill');
+    setTimeout(() => { fill.style.width = '100%'; }, 100);
+    setTimeout(() => {
+        loader.style.opacity = '0';
+        setTimeout(() => {
+            loader.style.display = 'none';
+            document.getElementById('mainContent').style.opacity = '1';
+            document.getElementById('navbar').classList.add('show');
+        }, 900);
+    }, 2000);
+    const dot = document.getElementById('cursorDot');
+    const ring = document.getElementById('cursorRing');
+    document.addEventListener('mousemove', (e) => {
+        dot.style.transform = `translate(${e.clientX - 4}px, ${e.clientY - 4}px)`;
+        ring.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -50%)`;
+    });
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, particles = [];
+    const colors = ['#ff2a6d', '#00e5ff', '#ffb100', '#b01088'];
+    function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+    }
+    class Particle {
+        constructor() {
+            this.x = Math.random() * width;
+            this.y = Math.random() * height;
+            this.vx = (Math.random() - 0.5) * 0.5;
+            this.vy = (Math.random() - 0.5) * 0.3;
+            this.radius = Math.random() * 2 + 1.5;
+            this.color = colors[Math.floor(Math.random() * colors.length)];
+        }
+        update() {
+            this.x += this.vx;
+            this.y += this.vy;
+            if (this.x < 0) this.x = width;
+            if (this.x > width) this.x = 0;
+            if (this.y < 0) this.y = height;
+            if (this.y > height) this.y = 0;
+        }
+        draw() { ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2); ctx.fillStyle = this.color; ctx.fill(); }
+    }
+    function initParticles(n) { for (let i=0;i<n;i++) particles.push(new Particle()); }
+    function drawLines() {
+        for (let i=0;i<particles.length;i++) {
+            for (let j=i+1;j<particles.length;j++) {
+                const dx = particles[i].x - particles[j].x;
+                const dy = particles[i].y - particles[j].y;
+                const dist = Math.hypot(dx, dy);
+                if (dist < 120) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = `rgba(255, 80, 140, ${0.2 * (1 - dist/120)})`;
+                    ctx.lineWidth = 0.6;
+                    ctx.moveTo(particles[i].x, particles[i].y);
+                    ctx.lineTo(particles[j].x, particles[j].y);
+                    ctx.stroke();
+                }
+            }
+        }
+    }
+    function animateParticles() {
+        ctx.clearRect(0, 0, width, height);
+        particles.forEach(p => { p.update(); p.draw(); });
+        drawLines();
+        requestAnimationFrame(animateParticles);
+    }
+    window.addEventListener('resize', () => { resizeCanvas(); particles = []; initParticles(90); });
+    resizeCanvas();
+    initParticles(90);
+    animateParticles();
+    const skills = [
+        { name: "Asset Lifecycle Management", level: 90 }, { name: "SLA & KPI Governance", level: 95 },
+        { name: "CAFM (IBM Maximo)", level: 88 }, { name: "HVAC & Medical Ventilation", level: 92 },
+        { name: "OPEX Control & Budgeting", level: 85 }, { name: "Multi-Site Operations", level: 90 },
+        { name: "Fast-Track Project Delivery", level: 94 }, { name: "Risk Mitigation", level: 86 }
+    ];
+    const techChips = ["IBM Maximo", "CAFM", "MS Project", "NOVEC 1230", "MEP Systems", "Firefighting", "NEBOSH IGC", "CFM", "SCE", "HVAC", "Ejar", "Condition Monitoring", "Clean-room Ventilation", "AutoCAD", "SLA Governance"];
+    document.getElementById('skillsContainer').innerHTML = skills.map(s => `<div class="skill-item"><div class="skill-name">${s.name}</div><div class="skill-bar-bg"><div class="skill-bar-fill" data-level="${s.level}"></div></div></div>`).join('');
+    document.getElementById('techCloud').innerHTML = techChips.map(t => `<div class="tech-chip">${t}</div>`).join('');
+    const experiences = [
+        { title: "Facility Manager – Hard & Soft Services", company: "Maximus Gulf Co. Ltd., Riyadh", date: "Jul 2024 – Present", desc: "Led FM for 7 healthcare clinics, reduced breakdowns 15%, asset performance +20%, 100% compliance, 98% satisfaction." },
+        { title: "Facility Manager – Medical & Commercial", company: "Al-Dour Engineering MEP Est., Riyadh", date: "Jan 2023 – Jul 2024", desc: "Reduced OPEX 10%, improved response time 25%, implemented CAFM workflows." },
+        { title: "Mechanical Project Manager", company: "IBS – Integrated Building Solutions, Jeddah", date: "Mar 2020 – Dec 2022", desc: "Supervised hospital HVAC, NOVEC 1230 systems, MEP coordination." },
+        { title: "Mechanical Site Engineer", company: "MADAF Construction, Riyadh", date: "Oct 2015 – Feb 2020", desc: "Installed large-scale HVAC/plumbing, energy efficiency, subcontractor mgmt." },
+        { title: "Facility Management Engineer (Early)", company: "Multiple Assignments, Riyadh", date: "2014 – 2015", desc: "Mechanical optimization, asset reliability." }
+    ];
+    document.getElementById('timelineContainer').innerHTML = experiences.map(exp => `<div class="timeline-item slide-right"><h3>${exp.title}</h3><div style="color:#ffb100;">${exp.company} | ${exp.date}</div><p>${exp.desc}</p></div>`).join('');
+    const projectsArr = [
+        { emoji: "🏥", name: "Tamkeen Healthcare FM", desc: "7-clinic multi-city FM ops reduced breakdowns 15% using CAFM.", tags: "CAFM, SLA, MEP" },
+        { emoji: "🔥", name: "NOVEC 1230 Installation", desc: "Fire suppression for medical facility with full hydraulic sign-off.", tags: "Fire Safety, MEP" },
+        { emoji: "💨", name: "HVAC Energy Efficiency", desc: "Reduced energy consumption via optimized commissioning for housing megaproject.", tags: "HVAC, Energy Audit" },
+        { emoji: "📊", name: "OPEX Reduction Initiative", desc: "Achieved 10% OPEX cut while maintaining service quality.", tags: "Budgeting, Vendor Mgmt" },
+        { emoji: "🏭", name: "Clinic Expansion Fast-Track", desc: "Operational readiness under critical govt timeline commendation.", tags: "Project Mgmt, Openings" },
+        { emoji: "🧼", name: "Soft Services Integration", desc: "Unified hard & soft FM across multi-site healthcare asset.", tags: "Soft FM, HSE" }
+    ];
+    document.getElementById('projectsContainer').innerHTML = projectsArr.map(p => `<div class="project-card"><div style="font-size:2rem;">${p.emoji}</div><h3>${p.name}</h3><p>${p.desc}</p><div class="tech-chip" style="display:inline-block; margin-top:0.5rem;">${p.tags}</div></div>`).join('');
+    document.getElementById('eduContainer').innerHTML = `<div class="edu-card"><strong>🎓 B.Sc. Mechanical Engineering</strong><br>Sudan University of Science & Technology<br>✔ Professional Engineer SCE</div><div class="edu-card"><strong>📜 CFM® (IFMA)</strong><br>Certified Facility Manager - Mar 2026<br>🏅 NEBOSH IGC, Fire Safety Level 2</div>`;
+    document.getElementById('langContainer').innerHTML = `<div><span class="lang-badge">Arabic: Native</span> <span class="lang-badge" style="margin-left:12px;">English: Fluent (Professional)</span></div>`;
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                if (entry.target.classList.contains('skill-bar-fill')) {
+                    const level = entry.target.getAttribute('data-level');
+                    if (level) entry.target.style.width = level + '%';
+                }
+            }
+        });
+    }, { threshold: 0.2 });
+    document.querySelectorAll('.fade-up, .slide-right, .slide-left, .timeline-item, .skill-bar-fill, .contact-card, .project-card, .edu-card').forEach(el => observer.observe(el));
+    document.querySelectorAll('.skill-bar-fill').forEach(el => observer.observe(el));
+    window.dispatchEvent(new Event('resize'));
+</script>
+</body>
+</html>
